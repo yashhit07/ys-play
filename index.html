@@ -1366,18 +1366,43 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
 // Homepage ticker is fixed frontend text; no Firestore notice override here.
-// NASEEB PLAY - GAME 01 RESULTS
-let game01Data = null;
+
+// ==========================================
+// NASEEB PLAY - ALL 4 GAMES RESULTS SYSTEM
+// ==========================================
+
+const GAME_SETTINGS = {
+    game01: { open: "11:00", close: "12:00", clear: "14:50" },
+    game02: { open: "15:00", close: "16:00", clear: "18:50" },
+    game03: { open: "19:00", close: "20:00", clear: "21:50" },
+    game04: { open: "22:00", close: "23:00", clear: "01:00" }
+};
+
+let allResults = [];
+let monthlyResults = [];
 
 function getISTNow() {
-    const now = new Date();
-    return new Date(now.toLocaleString("en-US", {
-        timeZone: "Asia/Kolkata"
-    }));
+    const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Kolkata",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23"
+    }).formatToParts(new Date());
+
+    const values = {};
+    parts.forEach(part => values[part.type] = part.value);
+
+    return {
+        date: `${values.year}-${values.month}-${values.day}`,
+        minutes: Number(values.hour) * 60 + Number(values.minute)
+    };
 }
 
-function timeToMinutes(timeString) {
-    const [hours, minutes] = timeString.split(":").map(Number);
+function timeToMinutes(time) {
+    const [hours, minutes] = time.split(":").map(Number);
     return hours * 60 + minutes;
 }
 
@@ -1388,31 +1413,73 @@ function updateResultBox(id, value) {
     }
 }
 
-function renderGame01Results() {
-    const today = new Intl.DateTimeFormat("en-CA", {
-        timeZone: "Asia/Kolkata"
-    }).format(new Date());
+function getResult(date, gameId) {
+    return allResults.find(item =>
+        item.date === date &&
+        item.gameId === gameId &&
+        item.enabled === true
+    );
+}
 
-    const ist = getISTNow();
-    const currentMinutes = ist.getHours() * 60 + ist.getMinutes();
+// TODAY'S RESULT DISPLAY
+function renderAllGameResults() {
+    const now = getISTNow();
+    const today = now.date;
+    const currentMinutes = now.minutes;
+
+    let selectedGame = null;
+    let selectedDate = today;
+
+    // Game 04 from yesterday remains visible until 1 AM
+    if (currentMinutes < 60) {
+        const yesterday = new Date(today + "T12:00:00");
+        yesterday.setDate(yesterday.getDate() - 1);
+
+        selectedDate = [
+            yesterday.getFullYear(),
+            String(yesterday.getMonth() + 1).padStart(2, "0"),
+            String(yesterday.getDate()).padStart(2, "0")
+        ].join("-");
+
+        selectedGame = "game04";
+
+    } else {
+        for (const gameId of Object.keys(GAME_SETTINGS)) {
+            const settings = GAME_SETTINGS[gameId];
+            const open = timeToMinutes(settings.open);
+            const clear = timeToMinutes(settings.clear);
+
+            if (currentMinutes >= open && currentMinutes < clear) {
+                selectedGame = gameId;
+                break;
+            }
+        }
+    }
 
     let openValue = "—";
     let closeValue = "—";
     let finalValue = "—";
 
-    if (
-        game01Data &&
-        game01Data.enabled === true &&
-        game01Data.date === today &&
-        currentMinutes < 23 * 60 + 59
-    ) {
-        if (currentMinutes >= timeToMinutes(game01Data.openTime)) {
-            openValue = game01Data.openResult || "—";
-        }
+    if (selectedGame) {
+        const result = getResult(selectedDate, selectedGame);
+        const settings = GAME_SETTINGS[selectedGame];
 
-        if (currentMinutes >= timeToMinutes(game01Data.closeTime)) {
-            closeValue = game01Data.closeResult || "—";
-            finalValue = game01Data.finalResult || "—";
+        if (result) {
+            const openTime = result.openTime || settings.open;
+            const closeTime = result.closeTime || settings.close;
+
+            if (currentMinutes >= timeToMinutes(settings.open) ||
+                selectedDate !== today) {
+                openValue = result.openResult || "—";
+            }
+
+            if (
+                selectedDate !== today ||
+                currentMinutes >= timeToMinutes(closeTime)
+            ) {
+                closeValue = result.closeResult || "—";
+                finalValue = result.finalResult || "—";
+            }
         }
     }
 
@@ -1421,37 +1488,14 @@ function renderGame01Results() {
     updateResultBox("finalResultValue", finalValue);
 }
 
-function listenGame01Results() {
-    const today = new Intl.DateTimeFormat("en-CA", {
-        timeZone: "Asia/Kolkata"
-    }).format(new Date());
-
-    const resultRef = doc(db, "naseeb_results", `${today}_game01`);
-
-    onSnapshot(resultRef, (snapshot) => {
-        game01Data = snapshot.exists() ? snapshot.data() : null;
-        renderGame01Results();
-    });
-}
-
-listenGame01Results();
-setInterval(renderGame01Results, 1000);
-
-     
-// NASEEB PLAY - MONTHLY PANEL CHART
-let monthlyResults = [];
-
+// MONTHLY PANEL CHART
 function renderMonthlyChart() {
     const table = document.querySelector(".home-chart-table");
     if (!table) return;
 
-    const today = new Intl.DateTimeFormat("en-CA", {
-        timeZone: "Asia/Kolkata"
-    }).format(new Date());
-
+    const now = getISTNow();
+    const today = now.date;
     const currentMonth = today.slice(0, 7);
-    const ist = getISTNow();
-    const currentMinutes = ist.getHours() * 60 + ist.getMinutes();
 
     const rows = table.querySelectorAll("tbody tr");
 
@@ -1485,9 +1529,12 @@ function renderMonthlyChart() {
             if (!result || result.enabled !== true) continue;
             if (result.date > today) continue;
 
+            const settings = GAME_SETTINGS[gameId];
+            const closeTime = result.closeTime || settings.close;
+
             if (
                 result.date === today &&
-                currentMinutes < timeToMinutes(result.closeTime)
+                now.minutes < timeToMinutes(closeTime)
             ) continue;
 
             const parts = String(result.finalResult || "")
@@ -1523,12 +1570,19 @@ function renderMonthlyChart() {
     });
 }
 
+// ONE FIREBASE LISTENER FOR ALL FOUR GAMES
 onSnapshot(collection(db, "naseeb_results"), snapshot => {
-    monthlyResults = snapshot.docs.map(item => item.data());
+    allResults = snapshot.docs.map(item => item.data());
+    monthlyResults = allResults;
+
+    renderAllGameResults();
     renderMonthlyChart();
 });
 
-setInterval(renderMonthlyChart, 30000);
+setInterval(() => {
+    renderAllGameResults();
+    renderMonthlyChart();
+}, 1000);
 
 
 // ==========================================
