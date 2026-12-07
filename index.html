@@ -1166,6 +1166,40 @@ body {
         </div>
     </section>
 
+    
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const table = document.querySelector(".home-chart-table");
+    if (!table) return;
+
+    const rows = table.querySelectorAll("tbody tr");
+
+    rows.forEach(row => {
+        const cells = row.querySelectorAll("td");
+
+        for (let i = 1; i <= 4; i++) {
+            const cell = cells[i];
+            if (!cell) continue;
+
+            cell.dataset.gameId = "game0" + i;
+
+            cell.innerHTML = `
+                <div class="panel-result">
+                    <div class="panel-side" data-part="open">
+                        <span>—</span>
+                    </div>
+                    <div class="panel-jodi" data-part="jodi">—</div>
+                    <div class="panel-side" data-part="close">
+                        <span>—</span>
+                    </div>
+                </div>
+            `;
+        }
+    });
+});
+</script>
+
+
 
 </main>
 
