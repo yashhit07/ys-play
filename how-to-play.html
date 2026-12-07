@@ -319,7 +319,7 @@ body{
 </header>
 <nav class="nav">
     <a href="index.html" data-lang="nav-home">HOME</a>
-    <a href="old-charts.html" data-lang="nav-charts">OLD CHARTS</a>
+    <a href="jodi-game.html" data-lang="nav-jodi">JODI GAME</a>
     <a href="how-to-play.html" class="active" data-lang="nav-how">HOW TO PLAY</a>
 </nav>
 
@@ -411,7 +411,7 @@ body{
         <p data-lang="help-p">If you have questions about your Player ID, game points or how the website works, contact us through the available channels.</p>
         <div class="contact-buttons">
            <a href="https://wa.me/919665057678" target="_blank" class="contact-btn">WHATSAPP</a>
-           <a href="https://t.me/YOUR_TELEGRAM_LINK" target="_blank" class="contact-btn">TELEGRAM</a>
+           <a href="https://t.me/+919834916931" target="_blank" class="contact-btn">TELEGRAM</a>
         </div>
     </section>
 
@@ -503,12 +503,38 @@ body{
 <footer class="footer">
     <div class="footer-links">
         <a href="index.html" data-lang="nav-home">HOME</a>
-        <a href="old-charts.html" data-lang="nav-charts">OLD CHARTS</a>
+        <a href="jodi-game.html" data-lang="nav-jodi">JODI GAME</a>
         <a href="how-to-play.html" data-lang="nav-how">HOW TO PLAY</a>
     </div>
     <div class="copyright">© 2026 NASEEB PLAY. All rights reserved.</div>
 </footer>
 
-<script src="language.js?v=4"></script>
+<script src="language.js?v=4"></script>\n<script>
+/* Page-specific bilingual text fallback; keeps the shared language preference. */
+(function () {
+  const translations = {
+    "nav-home": { en: "HOME", hi: "होम" },\n    "nav-jodi": { en: "JODI GAME", hi: "जोड़ी गेम" },\n    "nav-how": { en: "HOW TO PLAY", hi: "कैसे खेलें" },\n    "how-title": { en: "How To Play", hi: "कैसे खेलें" },\n    "how-sub": { en: "A simple guide to understand NASEEB PLAY, numbers, charts and virtual game points.", hi: "NASEEB PLAY, नंबर, चार्ट और वर्चुअल गेम पॉइंट्स को समझने के लिए एक आसान गाइड।" },\n    "how-sec1": { en: "Getting Started", hi: "शुरुआत कैसे करें" },\n    "how-sec1-p": { en: "New to NASEEB PLAY? No problem. Follow the steps below to understand the basic process, check the latest chart and keep track of your virtual game activity.", hi: "NASEEB PLAY पर नए हैं? कोई बात नहीं। बेसिक प्रक्रिया समझने, नया चार्ट देखने और अपनी वर्चुअल गेम गतिविधि पर नज़र रखने के लिए नीचे दिए गए स्टेप्स देखें।" },\n    "how-sec2": { en: "How It Works", hi: "यह कैसे काम करता है" },\n    "step1-t": { en: "Contact Us", hi: "हमसे संपर्क करें" },\n    "step1-p": { en: "Message us through WhatsApp or Telegram to get started and receive the required information.", hi: "शुरुआत करने और ज़रूरी जानकारी पाने के लिए WhatsApp या Telegram पर हमें मैसेज करें।" },\n    "step2-t": { en: "Get Your Player ID", hi: "अपनी Player ID प्राप्त करें" },\n    "step2-p": { en: "After contacting us, you may receive a unique Player ID. Keep your ID safe for future reference.", hi: "हमसे संपर्क करने के बाद आपको एक यूनिक Player ID मिल सकती है। इसे भविष्य के लिए सुरक्षित रखें।" },\n    "step3-t": { en: "After Get Your Unique Player ID", hi: "यूनिक Player ID मिलने के बाद" },\n    "step3-p": { en: "Pay points to QR code which will provide by us", hi: "हमारे द्वारा दिए गए QR कोड पर पॉइंट्स भेजें।" },\n    "step4-t": { en: "Choose Your Number", hi: "अपना नंबर चुनें" },\n    "step4-p": { en: "Select an available two-digit number and use your virtual points according to the rules of the game.", hi: "उपलब्ध दो अंकों वाला नंबर चुनें और गेम के नियमों के अनुसार अपने वर्चुअल पॉइंट्स का उपयोग करें।" },\n    "step5-t": { en: "Check Today's Chart", hi: "आज का चार्ट देखें" },\n    "step5-p": { en: "Once the round is updated, visit the Home page and check the Today's Chart section for the latest displayed result.", hi: "राउंड अपडेट होने के बाद Home पेज पर जाकर Today's Chart सेक्शन में नया दिखाया गया रिज़ल्ट देखें।" },\n    "step6-t": { en: "Wait For The Next Round", hi: "अगले राउंड का इंतज़ार करें" },\n    "step6-p": { en: "The website timer shows the next update cycle. When the timer reaches zero, the next round can begin automatically.", hi: "वेबसाइट का टाइमर अगले अपडेट का समय दिखाता है। टाइमर शून्य होने पर अगला राउंड अपने-आप शुरू हो सकता है।" },\n    "help-t": { en: "Need Help?", hi: "मदद चाहिए?" },\n    "help-p": { en: "If you have questions about your Player ID, game points or how the website works, contact us through the available channels.", hi: "Player ID, गेम पॉइंट्स या वेबसाइट के काम करने के तरीके से जुड़ा कोई सवाल हो, तो दिए गए माध्यमों से हमसे संपर्क करें।" },\n    "guide-t": { en: "Game Guide", hi: "गेम गाइड" },\n    "g1-t": { en: "Select Carefully", hi: "ध्यान से चुनें" },\n    "g1-p": { en: "Check the two-digit number carefully before continuing.", hi: "आगे बढ़ने से पहले दो अंकों वाले नंबर को ध्यान से जांचें।" },\n    "g2-t": { en: "Check The Timer", hi: "टाइमर देखें" },\n    "g2-p": { en: "Keep an eye on the countdown shown on the Home page for the next update.", hi: "अगले अपडेट के लिए Home पेज पर दिख रहे काउंटडाउन पर नज़र रखें।" },\n    "g3-t": { en: "Check Today's Chart", hi: "आज का चार्ट देखें" },\n    "g3-p": { en: "Latest displayed numbers can be viewed in the Today's Chart section.", hi: "नए दिखाए गए नंबर Today's Chart सेक्शन में देखे जा सकते हैं।" },\n    "g4-t": { en: "View Previous Charts", hi: "पिछले चार्ट देखें" },\n    "g4-p": { en: "Open Old Charts to review previously displayed chart information.", hi: "पहले दिखाए गए चार्ट की जानकारी देखने के लिए Old Charts खोलें।" },\n    "rules-t": { en: "Important Rules", hi: "ज़रूरी नियम" },\n    "r1": { en: "Keep your Player ID safe and do not share it unnecessarily.", hi: "अपनी Player ID सुरक्षित रखें और बिना ज़रूरत किसी के साथ साझा न करें।" },\n    "r2": { en: "Check your selected number carefully before continuing.", hi: "आगे बढ़ने से पहले अपने चुने हुए नंबर को ध्यान से जांचें।" },\n    "r5": { en: "Points displayed on this website do not represent real money or cash value.", hi: "इस वेबसाइट पर दिखाए गए पॉइंट्स असली पैसे या नकद मूल्य नहीं दर्शाते।" },\n    "faq-t": { en: "Frequently Asked Questions", hi: "अक्सर पूछे जाने वाले सवाल" },\n    "f1-t": { en: "What is a Player ID?", hi: "Player ID क्या है?" },\n    "f1-p": { en: "A Player ID is a unique reference number used to identify your game profile.", hi: "Player ID एक यूनिक रेफरेंस नंबर है, जिसका उपयोग आपकी गेम प्रोफ़ाइल की पहचान के लिए किया जाता है।" },\n    "f2-t": { en: "Where can I see the latest result?", hi: "नया रिज़ल्ट कहाँ देख सकते हैं?" },\n    "f2-p": { en: "Open the Home page and check the Today's Chart section.", hi: "Home पेज खोलें और Today's Chart सेक्शन देखें।" },\n    "f3-t": { en: "How do I check previous results?", hi: "पिछले रिज़ल्ट कैसे देखें?" },\n    "f3-p": { en: "Open the Old Charts tab to view previously displayed chart information.", hi: "पहले दिखाए गए चार्ट की जानकारी देखने के लिए Old Charts टैब खोलें।" },\n    "f4-t": { en: "What happens when the timer ends?", hi: "टाइमर खत्म होने पर क्या होता है?" },\n    "f4-p": { en: "The timer resets automatically and the next update cycle begins.", hi: "टाइमर अपने-आप रीसेट होता है और अगला अपडेट साइकल शुरू होता है।" },\n  };
+  function isHindi() {
+    const lang = (localStorage.getItem('naseeb_lang') || 'en').toLowerCase();
+    return lang === 'hi' || lang === 'hindi';
+  }
+  function applyPageLanguage() {
+    const lang = isHindi() ? 'hi' : 'en';
+    document.querySelectorAll('[data-lang]').forEach(function (el) {
+      const key = el.getAttribute('data-lang');
+      if (translations[key]) el.textContent = translations[key][lang];
+    });
+  }
+  document.addEventListener('DOMContentLoaded', applyPageLanguage);
+  const toggle = document.querySelector('.language-toggle');
+  if (toggle) {
+    toggle.addEventListener('click', function () {
+      window.setTimeout(applyPageLanguage, 0);
+      window.setTimeout(applyPageLanguage, 80);
+    });
+  }
+  applyPageLanguage();
+})();
+</script>
 </body>
 </html>
