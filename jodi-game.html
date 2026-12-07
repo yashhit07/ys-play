@@ -858,7 +858,7 @@ body {
 
 <nav class="nav">
     <a href="index.html" data-lang="nav-home">HOME</a>
-    <a href="jodi-game.html" class="active">JODI GAME</a>
+    <a href="jodi-game.html" class="active" data-lang="nav-jodi">JODI GAME</a>
     <a href="how-to-play.html" data-lang="nav-how">HOW TO PLAY</a>
 </nav>
 
@@ -1020,7 +1020,7 @@ body {
 <footer class="footer">
     <div class="footer-links">
         <a href="index.html" data-lang="nav-home">HOME</a>
-        <a href="jodi-game.html">JODI GAME</a>
+        <a href="jodi-game.html" data-lang="nav-jodi">JODI GAME</a>
         <a href="how-to-play.html" data-lang="nav-how">HOW TO PLAY</a>
     </div>
     <div class="copyright">© 2026 NASEEB PLAY. All rights reserved.</div>
@@ -1028,6 +1028,28 @@ body {
 
 
 <script src="language.js"></script>
+<script>
+/* JODI GAME NAVIGATION TRANSLATION FIX */
+(function () {
+    function updateJodiMenuLanguage() {
+        const isHindi = localStorage.getItem("naseeb_lang") === "hi";
+        document.querySelectorAll('[data-lang="nav-jodi"]').forEach(function (item) {
+            item.textContent = isHindi ? "जोड़ी गेम" : "JODI GAME";
+        });
+    }
+
+    // Apply the saved language when this page opens.
+    updateJodiMenuLanguage();
+
+    // language.js handles the main language switch; update this missing menu label after it runs.
+    const languageButton = document.querySelector(".language-toggle");
+    if (languageButton) {
+        languageButton.addEventListener("click", function () {
+            setTimeout(updateJodiMenuLanguage, 0);
+        });
+    }
+})();
+</script>
 <script>
 /* TIMER LOGIC */
 function updateTimer() {
