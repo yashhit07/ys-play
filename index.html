@@ -857,17 +857,62 @@ body {
 .video-screen video {
     display:block; width:100%; height:100%; object-fit:contain; background:#05070d;
 }
-.video-play-toggle {
-    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
-    width:62px; height:62px; display:flex; align-items:center; justify-content:center;
-    border:1px solid rgba(255,255,255,.32); border-radius:50%;
-    color:#fff; background:rgba(22,18,48,.72); backdrop-filter:blur(8px);
-    -webkit-backdrop-filter:blur(8px); box-shadow:0 6px 24px rgba(0,0,0,.35);
-    font-size:25px; line-height:1; cursor:pointer; z-index:2;
+.video-live-badge {
+    position:absolute;
+    top:12px;
+    left:12px;
+    z-index:2;
+    padding:6px 10px;
+    border-radius:20px;
+    background:rgba(0,0,0,.65);
+    color:#fff;
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:.5px;
 }
-.video-play-toggle:focus-visible { outline:2px solid #9279ff; outline-offset:4px; }
-.video-play-toggle[hidden] { display:none; }
-@media(max-width:600px) { .video-play-toggle { width:54px; height:54px; font-size:22px; } }
+
+.video-live-badge::before {
+    content:"";
+    display:inline-block;
+    width:7px;
+    height:7px;
+    margin-right:6px;
+    border-radius:50%;
+    background:#40e58b;
+}
+
+.video-hd-badge {
+    position:absolute;
+    right:12px;
+    bottom:12px;
+    z-index:2;
+    padding:5px 9px;
+    border-radius:6px;
+    background:rgba(0,0,0,.65);
+    color:#fff;
+    font-size:11px;
+    font-weight:700;
+}
+
+.video-play-toggle {
+    position:absolute;
+    left:50%;
+    top:50%;
+    transform:translate(-50%,-50%);
+    z-index:3;
+    padding:13px 24px;
+    border:1px solid rgba(255,255,255,.4);
+    border-radius:30px;
+    background:rgba(22,18,48,.85);
+    color:#fff;
+    font-size:13px;
+    font-weight:700;
+    cursor:pointer;
+}
+
+.video-play-toggle[hidden] {
+    display:none;
+}
 .result-pair {
     display:grid; grid-template-columns:1fr 1fr; gap:12px;
 }
@@ -977,9 +1022,15 @@ body {
             <span class="home-live-tag" data-i18n="screen">SCREEN</span>
         </div>
         <div class="video-screen" id="homeVideoPlayer">
-            <video id="homeVideo" playsinline muted autoplay preload="metadata" poster=""></video>
-            <button class="video-play-toggle" id="videoPlayToggle" type="button" aria-label="Pause video" title="Pause">Ⅱ</button>
-        </div>
+    <video id="homeVideo" playsinline muted autoplay preload="metadata" poster=""></video>
+
+    <div class="video-live-badge">NOW PLAYING</div>
+    <div class="video-hd-badge">HD</div>
+
+    <button class="video-play-toggle" id="videoPlayToggle" type="button" hidden>
+        WATCH AGAIN
+    </button>
+    </div>
     </section>
 
     <!-- TODAY'S RESULT -->
@@ -1445,10 +1496,11 @@ document.addEventListener("click", function() {
 
 
 <script>
-/* HOME VIDEO PLAYER — FIREBASE SCHEDULE + MUX HLS */
+/* HOME VIDEO PLAYER — SCHEDULED MUX VIDEO */
 (function () {
     const video = document.getElementById("homeVideo");
     const button = document.getElementById("videoPlayToggle");
+
     if (!video || !button) return;
 
     let hlsInstance = null;
@@ -1457,11 +1509,13 @@ document.addEventListener("click", function() {
     let currentPlaybackId = null;
     let pendingPlaybackId = null;
 
-    function setButton(playing) {
-        button.textContent = playing ? "Ⅱ" : "▶";
-        button.setAttribute("aria-label", playing ? "Pause video" : "Play video");
-        button.title = playing ? "Pause" : "Play";
-        button.hidden = !currentPlaybackId;
+    function hideWatchAgain() {
+        button.hidden = true;
+    }
+
+    function showWatchAgain() {
+        button.textContent = "WATCH AGAIN";
+        button.hidden = false;
     }
 
     function stopCurrentVideo() {
@@ -1477,7 +1531,7 @@ document.addEventListener("click", function() {
 
         streamReady = false;
         currentPlaybackId = null;
-        setButton(false);
+        hideWatchAgain();
     }
 
     function tryAutoplay() {
@@ -1486,17 +1540,16 @@ document.addEventListener("click", function() {
         video.muted = true;
 
         video.play()
-            .then(() => setButton(true))
+            .then(() => hideWatchAgain())
             .catch(error => {
                 console.log("Scheduled video autoplay blocked:", error);
-                setButton(false);
+                hideWatchAgain();
             });
     }
 
     function nativeHLS(hlsUrl) {
         if (!video.canPlayType("application/vnd.apple.mpegurl")) {
             console.error("Native HLS playback is not supported.");
-            setButton(false);
             return;
         }
 
@@ -1522,7 +1575,7 @@ document.addEventListener("click", function() {
 
         currentPlaybackId = playbackId;
         pendingPlaybackId = playbackId;
-        setButton(false);
+        hideWatchAgain();
 
         if (hlsLibraryReady) {
             startPlayback(playbackId);
@@ -1571,7 +1624,6 @@ document.addEventListener("click", function() {
                 } else {
                     instance.destroy();
                     if (hlsInstance === instance) hlsInstance = null;
-                    setButton(false);
                 }
             }
         });
@@ -1614,7 +1666,7 @@ document.addEventListener("click", function() {
     video.controls = false;
     video.playsInline = true;
 
-    setButton(false);
+    hideWatchAgain();
 
     window.addEventListener("naseeb-video-schedule", function (event) {
         const playbackId = event.detail && event.detail.playbackId;
@@ -1625,23 +1677,22 @@ document.addEventListener("click", function() {
     button.addEventListener("click", function () {
         if (!currentPlaybackId || !streamReady) return;
 
-        if (video.paused || video.ended) {
-            if (video.ended) video.currentTime = 0;
-
-            video.play()
-                .then(() => setButton(true))
-                .catch(error => {
-                    console.error("Video play failed:", error);
-                    setButton(false);
-                });
-        } else {
-            video.pause();
+        if (video.ended) {
+            video.currentTime = 0;
         }
+
+        video.play()
+            .then(() => hideWatchAgain())
+            .catch(error => {
+                console.error("Video replay failed:", error);
+            });
     });
 
-    video.addEventListener("play", () => setButton(true));
-    video.addEventListener("pause", () => setButton(false));
-    video.addEventListener("ended", () => setButton(false));
+    video.addEventListener("play", hideWatchAgain);
+
+    video.addEventListener("ended", function () {
+        showWatchAgain();
+    });
 
     loadHlsLibrary([
         "https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js",
