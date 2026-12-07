@@ -888,19 +888,25 @@ body {
     background:rgba(255,255,255,.025); border:1px solid rgba(255,255,255,.065);
     color:#cbd0df; font-size:10px; line-height:1.7;
 }
-.home-timing b { display:block; color:#aebaff; font-size:11px; }
+.home-timing b { display:block; color:#aebaff; font-size:11px; margin-bottom:3px; }
+.timing-line { display:flex; align-items:center; justify-content:center; gap:5px; white-space:nowrap; font-size:9px; line-height:1.35; }
+.timing-line strong { color:#9ca9ff; font-size:9px; }
+.timing-separator { color:#697187; }
 .home-chart-note { color:#727b91; font-size:10px; margin:-5px 0 12px; }
 .home-chart-table { min-width:0; width:100%; }
 .home-chart-table th:first-child,.home-chart-table td:first-child { width:11%; }
 .home-chart-table th:not(:first-child),.home-chart-table td:not(:first-child) { width:22.25%; }
 .home-chart-table th { white-space:normal; overflow-wrap:anywhere; line-height:1.35; }
 .home-chart-table td { padding-left:2px; padding-right:2px; }
-.contact-buttons .contact-btn { cursor:default; opacity:.82; }
+.contact-buttons .contact-btn { cursor:pointer; opacity:1; text-decoration:none; }
+@media(max-width:360px) { .home-timing-grid { grid-template-columns:1fr; } }
 @media(max-width:420px) {
     .result-pair { gap:8px; }
     .result-card { padding:13px 7px; }
     .home-timing-grid { gap:6px; }
     .home-timing { font-size:9px; padding:10px 5px; }
+    .timing-line { gap:3px; font-size:8px; }
+    .timing-line strong { font-size:8px; }
     .home-chart-table th { font-size:7px; padding:8px 2px; letter-spacing:0; }
     .home-chart-table td { font-size:9px; padding:10px 1px; }
     .home-chart-table td:not(:first-child) { font-size:10px; }
@@ -922,7 +928,7 @@ body {
 
 <header class="header">
 <div class="brand"><span>NASEEB PLAY</span></div>
-<button class="language-toggle">English | हिंदी</button>
+<button class="language-toggle" id="languageToggle" type="button" aria-label="Switch language">हिंदी</button>
 </header>
 
 
@@ -934,9 +940,9 @@ body {
 ===================================================== -->
 
 <nav class="nav">
-    <a href="index.html" class="active" data-lang="nav-home">HOME</a>
-    <a href="jodi-game.html">JODI CHART</a>
-    <a href="how-to-play.html" data-lang="nav-how">HOW TO PLAY</a>
+    <a href="index.html" class="active" data-i18n="home">HOME</a>
+    <a href="jodi-game.html" data-i18n="jodiChart">JODI CHART</a>
+    <a href="how-to-play.html" data-i18n="howToPlay">HOW TO PLAY</a>
 </nav>
 
 <!-- =====================================================
@@ -945,8 +951,8 @@ body {
 
 <div class="notice-ticker" aria-label="Important notice">
     <div class="notice-track" id="noticeTrack">
-        <div class="notice-item">Loading notice...</div>
-        <div class="notice-item" aria-hidden="true">Loading notice...</div>
+        <div class="notice-item" data-i18n="ticker">अपडेट रहें, जुड़े रहें — हर जानकारी को समझदारी से परखें!</div>
+        <div class="notice-item" aria-hidden="true" data-i18n="ticker">अपडेट रहें, जुड़े रहें — हर जानकारी को समझदारी से परखें!</div>
     </div>
 </div>
 
@@ -960,13 +966,13 @@ body {
     <!-- LIVE SCREEN -->
     <section class="section home-section" aria-label="Live screen">
         <div class="home-section-heading">
-            <h2>LIVE SCREEN</h2>
-            <span class="home-live-tag">SCREEN</span>
+            <h2 data-i18n="liveScreen">LIVE SCREEN</h2>
+            <span class="home-live-tag" data-i18n="screen">SCREEN</span>
         </div>
         <div class="video-screen">
             <div class="video-placeholder">
-                <strong>VIDEO SCREEN</strong>
-                <span>Video will appear here</span>
+                <strong data-i18n="videoScreen">VIDEO SCREEN</strong>
+                <span data-i18n="videoPlaceholder">Video will appear here</span>
             </div>
         </div>
     </section>
@@ -974,59 +980,59 @@ body {
     <!-- TODAY'S RESULT -->
     <section class="section home-section">
         <div class="home-section-heading">
-            <h2>TODAY'S RESULT</h2>
-            <span class="section-tag">RESULT</span>
+            <h2 data-i18n="todaysResult">TODAY'S RESULT</h2>
+            <span class="section-tag" data-i18n="result">RESULT</span>
         </div>
         <div class="result-pair">
             <div class="result-card">
-                <div class="result-label">OPEN</div>
+                <div class="result-label" data-i18n="openResult">OPEN</div>
                 <div class="result-value">--- - -</div>
-                <div class="result-hint">Open number</div>
+                <div class="result-hint" data-i18n="openNumber">Open number</div>
             </div>
             <div class="result-card">
-                <div class="result-label">CLOSE</div>
+                <div class="result-label" data-i18n="closeResult">CLOSE</div>
                 <div class="result-value">- - ---</div>
-                <div class="result-hint">Close number</div>
+                <div class="result-hint" data-i18n="closeNumber">Close number</div>
             </div>
         </div>
         <div class="final-result">
-            <div class="result-label">FINAL RESULT</div>
+            <div class="result-label" data-i18n="finalResult">FINAL RESULT</div>
             <div class="result-value">--- - -- - ---</div>
         </div>
     </section>
 
     <!-- CONTACT -->
     <div class="contact-buttons" aria-label="Contact links">
-        <span class="contact-btn">WHATSAPP</span>
-        <span class="contact-btn">TELEGRAM</span>
+        <a class="contact-btn" href="https://wa.me/919665057678" target="_blank" rel="noopener noreferrer" data-i18n="whatsapp">WHATSAPP</a>
+        <a class="contact-btn" href="https://t.me/+919834916931" target="_blank" rel="noopener noreferrer" data-i18n="telegram">TELEGRAM</a>
     </div>
 
     <!-- GAME TIMINGS -->
     <section class="section home-section">
         <div class="home-section-heading">
-            <h2>GAME TIMINGS</h2>
-            <span class="section-tag">DAILY</span>
+            <h2 data-i18n="gameTimings">GAME TIMINGS</h2>
+            <span class="section-tag" data-i18n="daily">DAILY</span>
         </div>
         <div class="home-timing-grid">
-            <div class="home-timing"><b>GAME 01</b>Open: 11:00 AM<br>Close: 12:00 PM</div>
-            <div class="home-timing"><b>GAME 02</b>Open: 3:00 PM<br>Close: 4:00 PM</div>
-            <div class="home-timing"><b>GAME 03</b>Open: 7:00 PM<br>Close: 8:00 PM</div>
-            <div class="home-timing"><b>GAME 04</b>Open: 10:00 PM<br>Close: 11:00 PM</div>
+            <div class="home-timing"><b data-i18n="game01">GAME 01</b><div class="timing-line"><span><strong data-i18n="open">OPEN:</strong> 11:00 AM</span><span class="timing-separator">/</span><span><strong data-i18n="close">CLOSE:</strong> 12:00 PM</span></div></div>
+            <div class="home-timing"><b data-i18n="game02">GAME 02</b><div class="timing-line"><span><strong data-i18n="open">OPEN:</strong> 3:00 PM</span><span class="timing-separator">/</span><span><strong data-i18n="close">CLOSE:</strong> 4:00 PM</span></div></div>
+            <div class="home-timing"><b data-i18n="game03">GAME 03</b><div class="timing-line"><span><strong data-i18n="open">OPEN:</strong> 7:00 PM</span><span class="timing-separator">/</span><span><strong data-i18n="close">CLOSE:</strong> 8:00 PM</span></div></div>
+            <div class="home-timing"><b data-i18n="game04">GAME 04</b><div class="timing-line"><span><strong data-i18n="open">OPEN:</strong> 10:00 PM</span><span class="timing-separator">/</span><span><strong data-i18n="close">CLOSE:</strong> 11:00 PM</span></div></div>
         </div>
     </section>
 
     <!-- MONTHLY CHART: DATA TO BE CONNECTED/FINALIZED LATER -->
     <section class="section home-section">
         <div class="home-section-heading">
-            <h2>MONTHLY CHART</h2>
-            <span class="section-tag">CHART</span>
+            <h2 data-i18n="monthlyChart">MONTHLY CHART</h2>
+            <span class="section-tag" data-i18n="chart">CHART</span>
         </div>
-        <p class="home-chart-note">Monthly results will be displayed here.</p>
+        <p class="home-chart-note" data-i18n="monthlyNote">Monthly results will be displayed here.</p>
         <div class="chart-wrapper">
             <table class="chart home-chart-table">
                 <thead>
                     <tr>
-                        <th>DATE</th>
+                        <th data-i18n="date">DATE</th>
                         <th>11 AM – 12 PM</th>
                         <th>3 PM – 4 PM</th>
                         <th>7 PM – 8 PM</th>
@@ -1075,15 +1081,75 @@ body {
 <!-- FOOTER -->
 <footer class="footer">
     <div class="footer-links">
-        <a href="index.html" data-lang="nav-home">HOME</a>
-        <a href="jodi-game.html">JODI CHART</a>
-        <a href="how-to-play.html" data-lang="nav-how">HOW TO PLAY</a>
+        <a href="index.html" data-i18n="home">HOME</a>
+        <a href="jodi-game.html" data-i18n="jodiChart">JODI CHART</a>
+        <a href="how-to-play.html" data-i18n="howToPlay">HOW TO PLAY</a>
     </div>
-    <div class="copyright">© 2026 NASEEB PLAY. All rights reserved.</div>
+    <div class="copyright" data-i18n="copyright">© 2026 NASEEB PLAY. All rights reserved.</div>
 </footer>
 
 
-<script src="language.js"></script>
+
+
+<script>
+/* HOMEPAGE LANGUAGE SWITCHER */
+(function () {
+    const translations = {
+        en: {
+            ticker: "Stay informed, stay connected — review every piece of information carefully!",
+            home: "HOME", jodiChart: "JODI CHART", howToPlay: "HOW TO PLAY",
+            liveScreen: "LIVE SCREEN", screen: "SCREEN", videoScreen: "VIDEO SCREEN",
+            videoPlaceholder: "Video will appear here",
+            todaysResult: "TODAY'S RESULT", result: "RESULT",
+            openResult: "OPEN", closeResult: "CLOSE",
+            openNumber: "Open number", closeNumber: "Close number",
+            finalResult: "FINAL RESULT", whatsapp: "WHATSAPP", telegram: "TELEGRAM",
+            gameTimings: "GAME TIMINGS", daily: "DAILY",
+            game01: "GAME 01", game02: "GAME 02", game03: "GAME 03", game04: "GAME 04",
+            open: "OPEN:", close: "CLOSE:", monthlyChart: "MONTHLY CHART",
+            chart: "CHART", monthlyNote: "Monthly results will be displayed here.",
+            date: "DATE", copyright: "© 2026 NASEEB PLAY. All rights reserved."
+        },
+        hi: {
+            ticker: "अपडेट रहें, जुड़े रहें — हर जानकारी को समझदारी से परखें!",
+            home: "होम", jodiChart: "जोड़ी चार्ट", howToPlay: "कैसे खेलें",
+            liveScreen: "लाइव स्क्रीन", screen: "स्क्रीन", videoScreen: "वीडियो स्क्रीन",
+            videoPlaceholder: "वीडियो यहाँ दिखाई देगा",
+            todaysResult: "आज का रिजल्ट", result: "रिजल्ट",
+            openResult: "ओपन", closeResult: "क्लोज",
+            openNumber: "ओपन नंबर", closeNumber: "क्लोज नंबर",
+            finalResult: "फाइनल रिजल्ट", whatsapp: "व्हाट्सऐप", telegram: "टेलीग्राम",
+            gameTimings: "गेम का समय", daily: "रोज़ाना",
+            game01: "गेम 01", game02: "गेम 02", game03: "गेम 03", game04: "गेम 04",
+            open: "ओपन:", close: "क्लोज:", monthlyChart: "मंथली चार्ट",
+            chart: "चार्ट", monthlyNote: "महीने के रिजल्ट यहाँ दिखाए जाएंगे।",
+            date: "तारीख", copyright: "© 2026 NASEEB PLAY. सर्वाधिकार सुरक्षित।"
+        }
+    };
+    const button = document.getElementById("languageToggle");
+    if (!button) return;
+
+    function applyLanguage(lang) {
+        const selected = translations[lang] ? lang : "en";
+        document.documentElement.lang = selected === "hi" ? "hi" : "en";
+        document.querySelectorAll("[data-i18n]").forEach(function (element) {
+            const key = element.getAttribute("data-i18n");
+            if (translations[selected][key]) element.textContent = translations[selected][key];
+        });
+        button.textContent = selected === "hi" ? "English" : "हिंदी";
+        localStorage.setItem("naseeb_lang", selected);
+        window.naseebCurrentLanguage = selected;
+    }
+
+    button.addEventListener("click", function () {
+        const current = localStorage.getItem("naseeb_lang") || "en";
+        applyLanguage(current === "en" ? "hi" : "en");
+    });
+
+    applyLanguage(localStorage.getItem("naseeb_lang") || "en");
+})();
+</script>
+
 <script>
 /* TIMER LOGIC */
 function updateTimer() {
@@ -1156,19 +1222,7 @@ function updateTimer() {
 updateTimer();
 setInterval(updateTimer, 1000);
 
-/* LIVE PLAYERS */
-let players = 1487;
-function updatePlayers() {
-    let change = Math.floor(Math.random() * 9) - 4;
-    players += change;
-    if (players < 1000) players = 1000;
-    if (players > 2000) players = 2000;   
-    const element = document.getElementById("players");
-    element.style.transform = "scale(1.05)";
-    element.textContent = players;
-    setTimeout(function() { element.style.transform = "scale(1)"; }, 180);
-}
-setInterval(updatePlayers, 2500);
+/* No simulated live-player counter on this homepage. */
 </script>
 
 <script type="module">
@@ -1186,17 +1240,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-// LIVE NOTICE TICKER
-const noticeRef = doc(db, "settings", "notice");
-try {
-    onSnapshot(noticeRef, (docSnap) => {
-        if (docSnap.exists() && docSnap.data().text) {
-            const track = document.getElementById("noticeTrack");
-            if (track) track.innerHTML = `<div class="notice-item">${docSnap.data().text}</div><div class="notice-item" aria-hidden="true">${docSnap.data().text}</div>`;
-        }
-    });
-} catch(e) {}
-
+// Homepage ticker is fixed frontend text; no Firestore notice override here.
 // DAILY RESULTS LOGIC & SOUND
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
 const gamesRef = collection(db, "daily_results", today, "games");
