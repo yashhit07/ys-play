@@ -1343,6 +1343,91 @@ onSnapshot(gamesRef, (snapshot) => {
 setInterval(renderReleasedResults, 1000);
 
 // ==========================================
+// VIDEO SCHEDULE — FIREBASE (IST)
+// ==========================================
+const videoScheduleRef = collection(db, "video_schedule");
+let videoScheduleItems = [];
+let lastActiveVideoKey = null;
+
+function getISTScheduleTime() {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Kolkata",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23"
+    }).formatToParts(new Date());
+
+    const values = {};
+    parts.forEach(part => {
+        values[part.type] = part.value;
+    });
+
+    return {
+        date: `${values.year}-${values.month}-${values.day}`,
+        time: `${values.hour}:${values.minute}`
+    };
+}
+
+function updateScheduledVideo() {
+    const now = getISTScheduleTime();
+
+    const activeVideos = videoScheduleItems
+        .filter(item =>
+            item.date === now.date &&
+            item.enabled === true &&
+            item.playbackId &&
+            item.startTime &&
+            item.endTime &&
+            item.startTime <= now.time &&
+            now.time < item.endTime
+        )
+        .sort((a, b) => a.startTime.localeCompare(b.startTime));
+
+    const activeVideo = activeVideos[0] || null;
+    const activeKey = activeVideo
+        ? `${activeVideo.id}_${activeVideo.playbackId}`
+        : null;
+
+    if (activeKey === lastActiveVideoKey) return;
+
+    lastActiveVideoKey = activeKey;
+
+    window.dispatchEvent(new CustomEvent("naseeb-video-schedule", {
+        detail: {
+            playbackId: activeVideo ? activeVideo.playbackId : null
+        }
+    }));
+
+    console.log(
+        "NASEEB PLAY scheduled video:",
+        activeVideo ? activeVideo.playbackId : "No active video",
+        "| IST:",
+        now.date,
+        now.time
+    );
+}
+
+onSnapshot(videoScheduleRef, (snapshot) => {
+    videoScheduleItems = [];
+
+    snapshot.forEach(documentSnapshot => {
+        videoScheduleItems.push({
+            id: documentSnapshot.id,
+            ...documentSnapshot.data()
+        });
+    });
+
+    updateScheduledVideo();
+}, error => {
+    console.error("Video schedule Firebase error:", error);
+});
+
+setInterval(updateScheduledVideo, 1000);
+
+// ==========================================
 // BROWSER SOUND UNLOCKER HACK
 // ==========================================
 document.addEventListener("click", function() {
@@ -1358,99 +1443,163 @@ document.addEventListener("click", function() {
 
 
 
+
 <script>
-/* HOME VIDEO PLAYER — MUX HLS */
+/* HOME VIDEO PLAYER — FIREBASE SCHEDULE + MUX HLS */
 (function () {
     const video = document.getElementById("homeVideo");
     const button = document.getElementById("videoPlayToggle");
     if (!video || !button) return;
 
-    const playbackId = "EWmldXwulUiZ3QrnF64A7QutqKWX00NOI2JtBx51GHKg";
-    const hlsUrl = `https://stream.mux.com/${playbackId}.m3u8`;
-
     let hlsInstance = null;
     let streamReady = false;
+    let hlsLibraryReady = false;
+    let currentPlaybackId = null;
+    let pendingPlaybackId = null;
 
     function setButton(playing) {
         button.textContent = playing ? "Ⅱ" : "▶";
         button.setAttribute("aria-label", playing ? "Pause video" : "Play video");
         button.title = playing ? "Pause" : "Play";
-        button.hidden = false;
+        button.hidden = !currentPlaybackId;
+    }
+
+    function stopCurrentVideo() {
+        video.pause();
+
+        if (hlsInstance) {
+            hlsInstance.destroy();
+            hlsInstance = null;
+        }
+
+        video.removeAttribute("src");
+        video.load();
+
+        streamReady = false;
+        currentPlaybackId = null;
+        setButton(false);
     }
 
     function tryAutoplay() {
-        if (!streamReady) return;
+        if (!streamReady || !currentPlaybackId) return;
 
         video.muted = true;
+
         video.play()
             .then(() => setButton(true))
-            .catch(() => setButton(false));
+            .catch(error => {
+                console.log("Scheduled video autoplay blocked:", error);
+                setButton(false);
+            });
     }
 
-    function nativeHLS() {
+    function nativeHLS(hlsUrl) {
         if (!video.canPlayType("application/vnd.apple.mpegurl")) {
             console.error("Native HLS playback is not supported.");
+            setButton(false);
             return;
         }
 
-        video.src = hlsUrl;
         video.addEventListener("canplay", function () {
             streamReady = true;
             tryAutoplay();
         }, { once: true });
 
+        video.src = hlsUrl;
         video.load();
     }
 
-    function startHLS() {
-        if (!window.Hls || !window.Hls.isSupported()) {
-            console.warn("HLS.js unavailable. Trying native HLS.");
-            nativeHLS();
+    function loadPlayback(playbackId) {
+        if (!playbackId) {
+            pendingPlaybackId = null;
+            stopCurrentVideo();
             return;
         }
 
-        hlsInstance = new window.Hls({
+        if (playbackId === currentPlaybackId) return;
+
+        stopCurrentVideo();
+
+        currentPlaybackId = playbackId;
+        pendingPlaybackId = playbackId;
+        setButton(false);
+
+        if (hlsLibraryReady) {
+            startPlayback(playbackId);
+        }
+    }
+
+    function startPlayback(playbackId) {
+        if (!playbackId || playbackId !== currentPlaybackId) return;
+
+        const hlsUrl = `https://stream.mux.com/${playbackId}.m3u8`;
+
+        if (!window.Hls || !window.Hls.isSupported()) {
+            nativeHLS(hlsUrl);
+            return;
+        }
+
+        const instance = new window.Hls({
             enableWorker: true
         });
 
-        hlsInstance.on(window.Hls.Events.MEDIA_ATTACHED, function () {
-            hlsInstance.loadSource(hlsUrl);
+        hlsInstance = instance;
+
+        instance.on(window.Hls.Events.MEDIA_ATTACHED, function () {
+            if (playbackId === currentPlaybackId) {
+                instance.loadSource(hlsUrl);
+            }
         });
 
-        hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, function () {
+        instance.on(window.Hls.Events.MANIFEST_PARSED, function () {
+            if (playbackId !== currentPlaybackId) return;
+
             streamReady = true;
             tryAutoplay();
         });
 
-        hlsInstance.on(window.Hls.Events.ERROR, function (_event, data) {
+        instance.on(window.Hls.Events.ERROR, function (_event, data) {
+            if (playbackId !== currentPlaybackId) return;
+
             console.error("NASEEB PLAY video stream error:", data);
 
             if (data.fatal) {
                 if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR) {
-                    hlsInstance.startLoad();
+                    instance.startLoad();
                 } else if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR) {
-                    hlsInstance.recoverMediaError();
+                    instance.recoverMediaError();
                 } else {
-                    hlsInstance.destroy();
+                    instance.destroy();
+                    if (hlsInstance === instance) hlsInstance = null;
                     setButton(false);
                 }
             }
         });
 
-        hlsInstance.attachMedia(video);
+        instance.attachMedia(video);
     }
 
     function loadHlsLibrary(urls, index) {
         if (index >= urls.length) {
             console.error("HLS.js could not load from available CDNs.");
-            nativeHLS();
+            hlsLibraryReady = true;
+
+            if (pendingPlaybackId) {
+                startPlayback(pendingPlaybackId);
+            }
             return;
         }
 
         const script = document.createElement("script");
         script.src = urls[index];
 
-        script.onload = startHLS;
+        script.onload = function () {
+            hlsLibraryReady = true;
+
+            if (pendingPlaybackId) {
+                startPlayback(pendingPlaybackId);
+            }
+        };
 
         script.onerror = function () {
             console.warn("HLS CDN failed:", urls[index]);
@@ -1467,16 +1616,16 @@ document.addEventListener("click", function() {
 
     setButton(false);
 
-    // Always try HLS.js first, even if Chrome returns "maybe".
-    loadHlsLibrary([
-        "https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js",
-        "https://unpkg.com/hls.js@1.5.18/dist/hls.min.js"
-    ], 0);
+    window.addEventListener("naseeb-video-schedule", function (event) {
+        const playbackId = event.detail && event.detail.playbackId;
+        pendingPlaybackId = playbackId || null;
+        loadPlayback(playbackId || null);
+    });
 
     button.addEventListener("click", function () {
-        if (video.paused || video.ended) {
-            if (!streamReady) return;
+        if (!currentPlaybackId || !streamReady) return;
 
+        if (video.paused || video.ended) {
             if (video.ended) video.currentTime = 0;
 
             video.play()
@@ -1493,6 +1642,11 @@ document.addEventListener("click", function() {
     video.addEventListener("play", () => setButton(true));
     video.addEventListener("pause", () => setButton(false));
     video.addEventListener("ended", () => setButton(false));
+
+    loadHlsLibrary([
+        "https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js",
+        "https://unpkg.com/hls.js@1.5.18/dist/hls.min.js"
+    ], 0);
 })();
 </script>
 
