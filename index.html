@@ -1297,101 +1297,68 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
 // Homepage ticker is fixed frontend text; no Firestore notice override here.
-// DAILY RESULTS LOGIC & SOUND
-const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
-const gamesRef = collection(db, "daily_results", today, "games");
-let todayGames = [];
-let lastPlayedTime = null; 
+// NASEEB PLAY - GAME 01 RESULTS
+let game01Data = null;
 
 function getISTNow() {
     const now = new Date();
-    return new Date(now.toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
+    return new Date(now.toLocaleString("en-US", {
+        timeZone: "Asia/Kolkata"
+    }));
 }
 
 function timeToMinutes(timeString) {
-    const parts = timeString.trim().split(" ");
-    let [hours, minutes] = parts[0].split(":").map(Number);
-    if (parts[1] === "PM" && hours !== 12) hours += 12;
-    if (parts[1] === "AM" && hours === 12) hours = 0;
+    const [hours, minutes] = timeString.split(":").map(Number);
     return hours * 60 + minutes;
 }
 
-function renderReleasedResults() {
+function renderGame01Results() {
+    const openBox = document.getElementById("openResultValue");
+    const closeBox = document.getElementById("closeResultValue");
+    const finalBox = document.getElementById("finalResultValue");
+
+    if (!openBox || !closeBox || !finalBox) return;
+
+    openBox.textContent = "—";
+    closeBox.textContent = "—";
+    finalBox.textContent = "—";
+
+    if (!game01Data || game01Data.enabled !== true) return;
+
+    const today = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Kolkata"
+    }).format(new Date());
+
+    if (game01Data.date !== today) return;
+
     const ist = getISTNow();
     const currentMinutes = ist.getHours() * 60 + ist.getMinutes();
-    const rows = document.querySelectorAll("#todayChart tr");
 
-    rows.forEach(row => {
-        const cells = row.querySelectorAll("td");
-        if (cells.length >= 4) { cells[1].textContent = "—"; cells[2].textContent = "—"; cells[3].textContent = "—"; }
-    });
+    if (currentMinutes >= timeToMinutes(game01Data.openTime)) {
+        openBox.textContent = game01Data.openResult || "—";
+    }
 
-    let releasedGames = [];
-    todayGames.forEach(game => {
-        if (game.time && currentMinutes >= timeToMinutes(game.time)) {
-            releasedGames.push(game);
-            rows.forEach(row => {
-                const cells = row.querySelectorAll("td");
-                if (cells.length >= 4 && cells[0].textContent.replace("NEW", "").trim() === game.time) {
-                    cells[1].textContent = game.result1 || "—";
-                    cells[2].textContent = game.result2 || "—";
-                    cells[3].textContent = game.result3 || "—";
-                }
-            });
-        }
-    });
-
-    releasedGames.sort((a, b) => timeToMinutes(a.time) - timeToMinutes(b.time));
-    const latestGame = releasedGames[releasedGames.length - 1];
-
-    if (latestGame) {
-       rows.forEach(row => {
-            row.classList.remove("latest");
-            const badge = row.querySelector(".latest-badge");
-            if (badge) badge.remove();
-        });
-
-        rows.forEach(row => {
-            const cells = row.querySelectorAll("td");
-            if (cells.length >= 4 && cells[0].textContent.trim() === latestGame.time) {
-                row.classList.add("latest");
-                const badge = document.createElement("span");
-                badge.className = "latest-badge";
-                badge.textContent = "NEW";
-                cells[0].appendChild(badge);
-            }
-        });
-
-        document.getElementById("latest1").textContent = latestGame.result1 || "—";
-        document.getElementById("latest2").textContent = latestGame.result2 || "—";
-        document.getElementById("latest3").textContent = latestGame.result3 || "—";
-
-        // Sound bajane ka logic
-        if (lastPlayedTime !== latestGame.time) {
-            if (lastPlayedTime !== null) { 
-                const bell = document.getElementById("resultSound");
-                if (bell) {
-                    bell.currentTime = 0;
-                    bell.play().catch(e => console.log("Sound autoplay blocked by browser"));
-                }
-            }
-            lastPlayedTime = latestGame.time;
-        }
-
-    } else {
-        document.getElementById("latest1").textContent = "—";
-        document.getElementById("latest2").textContent = "—";
-        document.getElementById("latest3").textContent = "—";
+    if (currentMinutes >= timeToMinutes(game01Data.closeTime)) {
+        closeBox.textContent = game01Data.closeResult || "—";
+        finalBox.textContent = game01Data.finalResult || "—";
     }
 }
 
-onSnapshot(gamesRef, (snapshot) => {
-    todayGames = [];
-    snapshot.forEach((doc) => { todayGames.push(doc.data()); });
-    renderReleasedResults();
-});
+function listenGame01Results() {
+    const today = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Kolkata"
+    }).format(new Date());
 
-setInterval(renderReleasedResults, 1000);
+    const resultRef = doc(db, "naseeb_results", `${today}_game01`);
+
+    onSnapshot(resultRef, (snapshot) => {
+        game01Data = snapshot.exists() ? snapshot.data() : null;
+        renderGame01Results();
+    });
+}
+
+listenGame01Results();
+setInterval(renderGame01Results, 1000);
 
 // ==========================================
 // VIDEO SCHEDULE — FIREBASE (IST)
