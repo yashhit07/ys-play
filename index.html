@@ -977,9 +977,7 @@ body {
             <span class="home-live-tag" data-i18n="screen">SCREEN</span>
         </div>
         <div class="video-screen" id="homeVideoPlayer">
-            <video id="homeVideo" playsinline muted autoplay preload="metadata" poster="">
-                <source src="https://stream.mux.com/EWmldXwulUiZ3QrnF64A7QutqKWX00NOI2JtBx51GHKg.m3u8" type="application/x-mpegURL">
-            </video>
+            <video id="homeVideo" playsinline muted autoplay preload="metadata" poster=""></video>
             <button class="video-play-toggle" id="videoPlayToggle" type="button" aria-label="Pause video" title="Pause">Ⅱ</button>
         </div>
     </section>
@@ -1369,6 +1367,7 @@ document.addEventListener("click", function() {
     const playbackId = "EWmldXwulUiZ3QrnF64A7QutqKWX00NOI2JtBx51GHKg";
     const hlsUrl = `https://stream.mux.com/${playbackId}.m3u8`;
     let hlsInstance = null;
+    let streamReady = false;
 
     function setButton(isPlaying) {
         button.textContent = isPlaying ? "Ⅱ" : "▶";
@@ -1378,6 +1377,7 @@ document.addEventListener("click", function() {
     }
 
     function tryAutoplay() {
+        if (!streamReady) return;
         video.muted = true;
         video.play().then(() => setButton(true)).catch(() => setButton(false));
     }
@@ -1391,8 +1391,8 @@ document.addEventListener("click", function() {
     // Safari can play HLS directly. Chrome/Edge use hls.js.
     if (video.canPlayType("application/vnd.apple.mpegurl")) {
         video.src = hlsUrl;
-        video.addEventListener("loadedmetadata", tryAutoplay, { once: true });
-        video.addEventListener("canplay", tryAutoplay, { once: true });
+        video.addEventListener("loadedmetadata", function () { streamReady = true; tryAutoplay(); }, { once: true });
+        video.addEventListener("canplay", function () { streamReady = true; tryAutoplay(); }, { once: true });
     } else {
         const hlsScript = document.createElement("script");
         hlsScript.src = "https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js";
@@ -1403,6 +1403,7 @@ document.addEventListener("click", function() {
                     hlsInstance.loadSource(hlsUrl);
                 });
                 hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, function () {
+                    streamReady = true;
                     tryAutoplay();
                 });
                 hlsInstance.on(window.Hls.Events.ERROR, function (_event, data) {
@@ -1433,6 +1434,7 @@ document.addEventListener("click", function() {
 
     button.addEventListener("click", function () {
         if (video.paused || video.ended) {
+            if (!streamReady) return;
             if (video.ended) video.currentTime = 0;
             video.play().then(() => setButton(true)).catch(error => {
                 console.error("Video play failed:", error);
