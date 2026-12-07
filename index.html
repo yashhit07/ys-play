@@ -1357,8 +1357,9 @@ document.addEventListener("click", function() {
 </script>
 
 
+
 <script>
-/* HOME VIDEO PLAYER — MUX HLS, SINGLE CENTRE PLAY/PAUSE CONTROL */
+/* HOME VIDEO PLAYER — MUX HLS */
 (function () {
     const video = document.getElementById("homeVideo");
     const button = document.getElementById("videoPlayToggle");
@@ -1366,80 +1367,124 @@ document.addEventListener("click", function() {
 
     const playbackId = "EWmldXwulUiZ3QrnF64A7QutqKWX00NOI2JtBx51GHKg";
     const hlsUrl = `https://stream.mux.com/${playbackId}.m3u8`;
+
     let hlsInstance = null;
     let streamReady = false;
 
-    function setButton(isPlaying) {
-        button.textContent = isPlaying ? "Ⅱ" : "▶";
-        button.setAttribute("aria-label", isPlaying ? "Pause video" : "Play video");
-        button.title = isPlaying ? "Pause" : "Play";
+    function setButton(playing) {
+        button.textContent = playing ? "Ⅱ" : "▶";
+        button.setAttribute("aria-label", playing ? "Pause video" : "Play video");
+        button.title = playing ? "Pause" : "Play";
         button.hidden = false;
     }
 
     function tryAutoplay() {
         if (!streamReady) return;
+
         video.muted = true;
-        video.play().then(() => setButton(true)).catch(() => setButton(false));
+        video.play()
+            .then(() => setButton(true))
+            .catch(() => setButton(false));
+    }
+
+    function nativeHLS() {
+        if (!video.canPlayType("application/vnd.apple.mpegurl")) {
+            console.error("Native HLS playback is not supported.");
+            return;
+        }
+
+        video.src = hlsUrl;
+        video.addEventListener("canplay", function () {
+            streamReady = true;
+            tryAutoplay();
+        }, { once: true });
+
+        video.load();
+    }
+
+    function startHLS() {
+        if (!window.Hls || !window.Hls.isSupported()) {
+            console.warn("HLS.js unavailable. Trying native HLS.");
+            nativeHLS();
+            return;
+        }
+
+        hlsInstance = new window.Hls({
+            enableWorker: true
+        });
+
+        hlsInstance.on(window.Hls.Events.MEDIA_ATTACHED, function () {
+            hlsInstance.loadSource(hlsUrl);
+        });
+
+        hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, function () {
+            streamReady = true;
+            tryAutoplay();
+        });
+
+        hlsInstance.on(window.Hls.Events.ERROR, function (_event, data) {
+            console.error("NASEEB PLAY video stream error:", data);
+
+            if (data.fatal) {
+                if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR) {
+                    hlsInstance.startLoad();
+                } else if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR) {
+                    hlsInstance.recoverMediaError();
+                } else {
+                    hlsInstance.destroy();
+                    setButton(false);
+                }
+            }
+        });
+
+        hlsInstance.attachMedia(video);
+    }
+
+    function loadHlsLibrary(urls, index) {
+        if (index >= urls.length) {
+            console.error("HLS.js could not load from available CDNs.");
+            nativeHLS();
+            return;
+        }
+
+        const script = document.createElement("script");
+        script.src = urls[index];
+
+        script.onload = startHLS;
+
+        script.onerror = function () {
+            console.warn("HLS CDN failed:", urls[index]);
+            loadHlsLibrary(urls, index + 1);
+        };
+
+        document.head.appendChild(script);
     }
 
     video.muted = true;
     video.loop = false;
     video.controls = false;
     video.playsInline = true;
+
     setButton(false);
 
-    // Safari can play HLS directly. Chrome/Edge use hls.js.
-    if (video.canPlayType("application/vnd.apple.mpegurl")) {
-        video.src = hlsUrl;
-        video.addEventListener("loadedmetadata", function () { streamReady = true; tryAutoplay(); }, { once: true });
-        video.addEventListener("canplay", function () { streamReady = true; tryAutoplay(); }, { once: true });
-    } else {
-        const hlsScript = document.createElement("script");
-        hlsScript.src = "https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js";
-        hlsScript.onload = function () {
-            if (window.Hls && window.Hls.isSupported()) {
-                hlsInstance = new window.Hls({ enableWorker: true });
-                hlsInstance.on(window.Hls.Events.MEDIA_ATTACHED, function () {
-                    hlsInstance.loadSource(hlsUrl);
-                });
-                hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, function () {
-                    streamReady = true;
-                    tryAutoplay();
-                });
-                hlsInstance.on(window.Hls.Events.ERROR, function (_event, data) {
-                    console.error("NASEEB PLAY video stream error:", data);
-                    if (data && data.fatal) {
-                        if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR) {
-                            hlsInstance.startLoad();
-                        } else if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR) {
-                            hlsInstance.recoverMediaError();
-                        } else {
-                            hlsInstance.destroy();
-                            setButton(false);
-                        }
-                    }
-                });
-                hlsInstance.attachMedia(video);
-            } else {
-                console.error("HLS playback is not supported in this browser.");
-                setButton(false);
-            }
-        };
-        hlsScript.onerror = function () {
-            console.error("Could not load hls.js library.");
-            setButton(false);
-        };
-        document.head.appendChild(hlsScript);
-    }
+    // Always try HLS.js first, even if Chrome returns "maybe".
+    loadHlsLibrary([
+        "https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js",
+        "https://unpkg.com/hls.js@1.5.18/dist/hls.min.js"
+    ], 0);
 
     button.addEventListener("click", function () {
         if (video.paused || video.ended) {
             if (!streamReady) return;
+
             if (video.ended) video.currentTime = 0;
-            video.play().then(() => setButton(true)).catch(error => {
-                console.error("Video play failed:", error);
-                setButton(false);
-            });
+
+            video.play()
+                .then(() => setButton(true))
+                .catch(error => {
+                    console.error("Video play failed:", error);
+                    setButton(false);
+                });
         } else {
             video.pause();
         }
