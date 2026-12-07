@@ -1368,6 +1368,7 @@ document.addEventListener("click", function() {
 
     const playbackId = "EWmldXwulUiZ3QrnF64A7QutqKWX00NOI2JtBx51GHKg";
     const hlsUrl = `https://stream.mux.com/${playbackId}.m3u8`;
+    let hlsInstance = null;
 
     function setButton(isPlaying) {
         button.textContent = isPlaying ? "Ⅱ" : "▶";
@@ -1376,42 +1377,75 @@ document.addEventListener("click", function() {
         button.hidden = false;
     }
 
-    // Safari supports HLS natively. Other browsers use hls.js.
+    function tryAutoplay() {
+        video.muted = true;
+        video.play().then(() => setButton(true)).catch(() => setButton(false));
+    }
+
+    video.muted = true;
+    video.loop = false;
+    video.controls = false;
+    video.playsInline = true;
+    setButton(false);
+
+    // Safari can play HLS directly. Chrome/Edge use hls.js.
     if (video.canPlayType("application/vnd.apple.mpegurl")) {
         video.src = hlsUrl;
+        video.addEventListener("loadedmetadata", tryAutoplay, { once: true });
+        video.addEventListener("canplay", tryAutoplay, { once: true });
     } else {
         const hlsScript = document.createElement("script");
         hlsScript.src = "https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js";
         hlsScript.onload = function () {
             if (window.Hls && window.Hls.isSupported()) {
-                const hls = new window.Hls();
-                hls.loadSource(hlsUrl);
-                hls.attachMedia(video);
+                hlsInstance = new window.Hls({ enableWorker: true });
+                hlsInstance.on(window.Hls.Events.MEDIA_ATTACHED, function () {
+                    hlsInstance.loadSource(hlsUrl);
+                });
+                hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, function () {
+                    tryAutoplay();
+                });
+                hlsInstance.on(window.Hls.Events.ERROR, function (_event, data) {
+                    console.error("NASEEB PLAY video stream error:", data);
+                    if (data && data.fatal) {
+                        if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR) {
+                            hlsInstance.startLoad();
+                        } else if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR) {
+                            hlsInstance.recoverMediaError();
+                        } else {
+                            hlsInstance.destroy();
+                            setButton(false);
+                        }
+                    }
+                });
+                hlsInstance.attachMedia(video);
             } else {
-                video.src = hlsUrl;
+                console.error("HLS playback is not supported in this browser.");
+                setButton(false);
             }
         };
-        hlsScript.onerror = function () { video.src = hlsUrl; };
+        hlsScript.onerror = function () {
+            console.error("Could not load hls.js library.");
+            setButton(false);
+        };
         document.head.appendChild(hlsScript);
     }
 
     button.addEventListener("click", function () {
         if (video.paused || video.ended) {
             if (video.ended) video.currentTime = 0;
-            video.play().catch(() => setButton(false));
+            video.play().then(() => setButton(true)).catch(error => {
+                console.error("Video play failed:", error);
+                setButton(false);
+            });
         } else {
             video.pause();
         }
     });
+
     video.addEventListener("play", () => setButton(true));
     video.addEventListener("pause", () => setButton(false));
     video.addEventListener("ended", () => setButton(false));
-
-    // Attempt muted autoplay once; no loop and no native controls.
-    video.muted = true;
-    video.loop = false;
-    video.controls = false;
-    video.play().catch(() => setButton(false));
 })();
 </script>
 
