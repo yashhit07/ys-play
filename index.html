@@ -1312,36 +1312,44 @@ function timeToMinutes(timeString) {
     return hours * 60 + minutes;
 }
 
+function updateResultBox(id, value) {
+    const box = document.getElementById(id);
+    if (box && box.textContent !== value) {
+        box.textContent = value;
+    }
+}
+
 function renderGame01Results() {
-    const openBox = document.getElementById("openResultValue");
-    const closeBox = document.getElementById("closeResultValue");
-    const finalBox = document.getElementById("finalResultValue");
-
-    if (!openBox || !closeBox || !finalBox) return;
-
-    openBox.textContent = "—";
-    closeBox.textContent = "—";
-    finalBox.textContent = "—";
-
-    if (!game01Data || game01Data.enabled !== true) return;
-
     const today = new Intl.DateTimeFormat("en-CA", {
         timeZone: "Asia/Kolkata"
     }).format(new Date());
 
-    if (game01Data.date !== today) return;
-
     const ist = getISTNow();
     const currentMinutes = ist.getHours() * 60 + ist.getMinutes();
 
-    if (currentMinutes >= timeToMinutes(game01Data.openTime)) {
-        openBox.textContent = game01Data.openResult || "—";
+    let openValue = "—";
+    let closeValue = "—";
+    let finalValue = "—";
+
+    if (
+        game01Data &&
+        game01Data.enabled === true &&
+        game01Data.date === today &&
+        currentMinutes < 14 * 60 + 50
+    ) {
+        if (currentMinutes >= timeToMinutes(game01Data.openTime)) {
+            openValue = game01Data.openResult || "—";
+        }
+
+        if (currentMinutes >= timeToMinutes(game01Data.closeTime)) {
+            closeValue = game01Data.closeResult || "—";
+            finalValue = game01Data.finalResult || "—";
+        }
     }
 
-    if (currentMinutes >= timeToMinutes(game01Data.closeTime)) {
-        closeBox.textContent = game01Data.closeResult || "—";
-        finalBox.textContent = game01Data.finalResult || "—";
-    }
+    updateResultBox("openResultValue", openValue);
+    updateResultBox("closeResultValue", closeValue);
+    updateResultBox("finalResultValue", finalValue);
 }
 
 function listenGame01Results() {
