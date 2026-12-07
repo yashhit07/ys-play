@@ -1404,7 +1404,7 @@ function renderGame01Results() {
         game01Data &&
         game01Data.enabled === true &&
         game01Data.date === today &&
-        currentMinutes < 14 * 60 + 50
+        currentMinutes < 23 * 60 + 59
     ) {
         if (currentMinutes >= timeToMinutes(game01Data.openTime)) {
             openValue = game01Data.openResult || "—";
