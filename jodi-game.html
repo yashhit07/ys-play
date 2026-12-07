@@ -868,8 +868,8 @@ body {
 
 <div class="notice-ticker" aria-label="Important notice">
     <div class="notice-track" id="noticeTrack">
-        <div class="notice-item">Loading notice...</div>
-        <div class="notice-item" aria-hidden="true">Loading notice...</div>
+        <div class="notice-item" data-i18n="ticker">अपडेट रहें, जुड़े रहें — हर जानकारी को समझदारी से परखें!</div>
+        <div class="notice-item" aria-hidden="true" data-i18n="ticker">अपडेट रहें, जुड़े रहें — हर जानकारी को समझदारी से परखें!</div>
     </div>
 </div>
 
@@ -1031,21 +1031,25 @@ body {
 <script>
 /* JODI GAME NAVIGATION TRANSLATION FIX */
 (function () {
-    function updateJodiMenuLanguage() {
+    function updateJodiPageLanguage() {
         const isHindi = localStorage.getItem("naseeb_lang") === "hi";
         document.querySelectorAll('[data-lang="nav-jodi"]').forEach(function (item) {
             item.textContent = isHindi ? "जोड़ी गेम" : "JODI GAME";
         });
+        const tickerText = isHindi
+            ? "अपडेट रहें, जुड़े रहें — हर जानकारी को समझदारी से परखें!"
+            : "Stay informed, stay connected — review every piece of information carefully!";
+        document.querySelectorAll('[data-i18n="ticker"]').forEach(function (item) {
+            item.textContent = tickerText;
+        });
     }
 
-    // Apply the saved language when this page opens.
-    updateJodiMenuLanguage();
-
-    // language.js handles the main language switch; update this missing menu label after it runs.
+    // Keep the menu and moving ticker in sync with the site's saved language.
+    updateJodiPageLanguage();
     const languageButton = document.querySelector(".language-toggle");
     if (languageButton) {
         languageButton.addEventListener("click", function () {
-            setTimeout(updateJodiMenuLanguage, 0);
+            setTimeout(updateJodiPageLanguage, 0);
         });
     }
 })();
@@ -1152,16 +1156,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-// LIVE NOTICE TICKER
-const noticeRef = doc(db, "settings", "notice");
-try {
-    onSnapshot(noticeRef, (docSnap) => {
-        if (docSnap.exists() && docSnap.data().text) {
-            const track = document.getElementById("noticeTrack");
-            if (track) track.innerHTML = `<div class="notice-item">${docSnap.data().text}</div><div class="notice-item" aria-hidden="true">${docSnap.data().text}</div>`;
-        }
-    });
-} catch(e) {}
+// Ticker text is fixed frontend content and switches with the selected language.
 
 // DAILY RESULTS LOGIC & SOUND
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
