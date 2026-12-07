@@ -1437,6 +1437,100 @@ function listenGame01Results() {
 listenGame01Results();
 setInterval(renderGame01Results, 1000);
 
+     
+// NASEEB PLAY - MONTHLY PANEL CHART
+let monthlyResults = [];
+
+function renderMonthlyChart() {
+    const table = document.querySelector(".home-chart-table");
+    if (!table) return;
+
+    const today = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Kolkata"
+    }).format(new Date());
+
+    const currentMonth = today.slice(0, 7);
+    const ist = getISTNow();
+    const currentMinutes = ist.getHours() * 60 + ist.getMinutes();
+
+    const rows = table.querySelectorAll("tbody tr");
+
+    rows.forEach(row => {
+        const day = row.cells[0]?.textContent.trim().padStart(2, "0");
+        if (!day) return;
+
+        const rowDate = `${currentMonth}-${day}`;
+
+        for (let i = 1; i <= 4; i++) {
+            const cell = row.cells[i];
+            if (!cell) continue;
+
+            const gameId = "game0" + i;
+
+            const result = monthlyResults.find(item =>
+                item.date === rowDate &&
+                item.gameId === gameId
+            );
+
+            const openBox = cell.querySelector('[data-part="open"]');
+            const jodiBox = cell.querySelector('[data-part="jodi"]');
+            const closeBox = cell.querySelector('[data-part="close"]');
+
+            if (!openBox || !jodiBox || !closeBox) continue;
+
+            openBox.innerHTML = "";
+            jodiBox.textContent = "—";
+            closeBox.innerHTML = "";
+
+            if (!result || result.enabled !== true) continue;
+            if (result.date > today) continue;
+
+            if (
+                result.date === today &&
+                currentMinutes < timeToMinutes(result.closeTime)
+            ) continue;
+
+            const parts = String(result.finalResult || "")
+                .split("-")
+                .map(part => part.trim());
+
+            if (parts.length !== 3) continue;
+
+            const openDigits = parts[0].replace(/\D/g, "").slice(0, 3);
+            const jodi = parts[1].replace(/\D/g, "").slice(0, 2);
+            const closeDigits = parts[2].replace(/\D/g, "").slice(0, 3);
+
+            if (
+                openDigits.length !== 3 ||
+                jodi.length !== 2 ||
+                closeDigits.length !== 3
+            ) continue;
+
+            openDigits.split("").forEach(digit => {
+                const span = document.createElement("span");
+                span.textContent = digit;
+                openBox.appendChild(span);
+            });
+
+            jodiBox.textContent = jodi;
+
+            closeDigits.split("").forEach(digit => {
+                const span = document.createElement("span");
+                span.textContent = digit;
+                closeBox.appendChild(span);
+            });
+        }
+    });
+}
+
+onSnapshot(collection(db, "naseeb_results"), snapshot => {
+    monthlyResults = snapshot.docs.map(item => item.data());
+    renderMonthlyChart();
+});
+
+setInterval(renderMonthlyChart, 30000);
+
+
 // ==========================================
 // VIDEO SCHEDULE — FIREBASE (IST)
 // ==========================================
